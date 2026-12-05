@@ -4,7 +4,7 @@ using TestItems, TestItemRunner
 
 @testitem "Aqua" begin
     using Aqua
-    Aqua.test_all(TimeseriesUtilities)
+    Aqua.test_all(TimeseriesUtilities; persistent_tasks = false)
 end
 
 @testitem "JET" begin

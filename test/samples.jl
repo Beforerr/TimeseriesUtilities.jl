@@ -27,6 +27,10 @@
     @test mapsamples((x, t) -> vec(sum(x; dims = 2)), B, 1:5; dim = 3) == dropdims(sum(B; dims = 2); dims = 2)
     @test mapsamples((x, t) -> vec(sum(x; dims = 2)), zeros(3, 4, 0), 1:0; dim = 3) == zeros(0, 0)
 
+    vs = [[1.0, 2.0], [3.0, 4.0]]
+    @test mapsamples(shift, vs, ts) == [[2021.0, 2022.0], [2024.0, 2025.0]]
+    @test mapsamples(sum, Timed(vs, ts)) == Timed([3.0, 7.0], ts)
+
     da = DimArray(permutedims(A), (Ti(ts), Y([:x, :y, :z])))
     r = mapsamples(shift, da, times(da))
     @test DimensionalData.dims(r) == DimensionalData.dims(da) && parent(r) == permutedims(A .+ [2020 2021])
