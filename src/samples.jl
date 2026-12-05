@@ -1,13 +1,13 @@
 """
     mapsamples(f, A, args...; dim=nothing)
 
-Apply `f` to each sample of `A` and the matching samples of `args`, and stack results along time.
-Each argument is sliced along its own time dimension. When selected axes have coordinates, their keys must match; otherwise samples are paired by position. Arguments without axes (scalars, `Ref(v)`) are passed whole to every call.
+Apply `f` to matching samples along `dim` (default: each array's time dimension).
+Vectors supply elements, higher-dimensional arrays supply slice views, and scalars
+and `Ref(v)` supply the same value each time. 
+Samples pair by position. Time keys must agree when both arrays have them.
 
-Time sits at position `dim` of the result, clamped to last when results have too few axes.
-Results the size of a sample keep the other axes of `A`; other results get anonymous axes.
-
-Samples are views; for small vectors, converting them to `SVector`s avoids per-sample allocation, e.g. `mapsamples((e, b) -> cross(SVector{3}(e), SVector{3}(b)), E, B)`.
+For vector `A`, collect results as in `map`. Otherwise, stack results along the 
+time dimension of `A`, moving it to the last position if needed. 
 """
 @inline mapsamples(f, A, args...; dim = nothing) = _mapsamples(f, A, args, dim, resolve_dim(A, dim), Val(ndims(A)))
 
@@ -60,6 +60,7 @@ _samesamplekeys(a, b) = _samekeys(a, b)
 _samesamplekeys(a::AbstractMatrix, b::AbstractVector) = all(==(b), eachrow(a))
 _samesamplekeys(a::AbstractVector, b::AbstractMatrix) = _samesamplekeys(b, a)
 
+_stack_samples(f::F, A::AbstractVector, ys, ::Val) where {F} = map(f, A, ys...)
 # `f::F` forces specialization for Julia 1.10 which dispatches `f(s...)` dynamically otherwise
 function _stack_samples(f::F, A, ys, ::Val{D}) where {F, D}
     xs = eachslice(A; dims = D)
