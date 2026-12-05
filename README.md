@@ -152,5 +152,3 @@ Loading a package enables:
 - Cleaning: `outlier_mask`, `despike`, `despike!`
 - Per sample: `mapsamples`, `tderiv`
 - Frequency domain: `tfilter`, `pspectrum`
-
-Full docstrings: `?name` in the REPL, or the [documentation](https://Beforerr.github.io/TimeseriesUtilities.jl/dev/).
