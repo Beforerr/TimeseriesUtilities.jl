@@ -27,6 +27,7 @@ function resolve_dim(x, ::Nothing = nothing)
     isnothing(d) || return d
     # Containers declare their time dimension; a keyed vector without one is not a time series.
     x isa AbstractVector && !_iscontainer(x) && return 1
+    x isa AbstractMatrix && throw(ArgumentError("$(typeof(x)) has no time dimension. Pass dim=1 for one sample per row or dim=2 for one sample per column."))
     throw(ArgumentError("$(typeof(x)) has no time dimension; pass `dim`"))
 end
 
